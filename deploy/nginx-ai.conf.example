@@ -1,0 +1,38 @@
+# 门户 Nginx：/ai → Vue 静态，/ai/api → Spring Boot
+# 前端：npm run build 后把 dist/* 放到 /var/www/sihaoran-ai-web/
+
+server {
+    listen 80;
+    server_name sihaoran.cn;
+
+    # —— 门户站点（已有）——
+    # location / { ... }
+
+    # Vue SPA（vite base = '/ai/'）
+    location /ai/ {
+        root /var/www;
+        # 物理路径：/var/www/ai/ → 建议把 dist 内容同步到 /var/www/ai/
+        try_files $uri $uri/ /ai/index.html;
+    }
+
+    # 若静态目录不叫 /var/www/ai，可用 alias：
+    # location /ai/ {
+    #     alias /var/www/sihaoran-ai-web/;
+    #     try_files $uri $uri/ /ai/index.html;
+    # }
+
+    # Spring Boot API（SSE 必须关缓冲）
+    location /ai/api/ {
+        proxy_pass http://127.0.0.1:8080/ai/api/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 3600s;
+        chunked_transfer_encoding on;
+    }
+}
