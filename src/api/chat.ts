@@ -54,10 +54,17 @@ export async function listMessages(conversationId: number) {
   return list.map((m) => toMessage(m, conversationId))
 }
 
+export interface ChatDonePayload extends Partial<Message> {
+  tokenUsedDelta?: number
+  tokenQuota?: number
+  tokenUsed?: number
+  tokenRemaining?: number
+}
+
 export interface ChatStreamHandlers {
   onToken: (token: string) => void
   onMeta?: (meta: { conversationId: number; userMessageId: number }) => void
-  onDone?: (message?: Partial<Message>) => void
+  onDone?: (message?: ChatDonePayload) => void
   onError?: (error: Error) => void
 }
 
@@ -172,6 +179,12 @@ export async function streamChat(
           id: (json.assistantMessageId as number | string) ?? undefined,
           content: typeof json.content === 'string' ? json.content : undefined,
           role: 'assistant',
+          tokenUsedDelta:
+            json.tokenUsedDelta != null ? Number(json.tokenUsedDelta) : undefined,
+          tokenQuota: json.tokenQuota != null ? Number(json.tokenQuota) : undefined,
+          tokenUsed: json.tokenUsed != null ? Number(json.tokenUsed) : undefined,
+          tokenRemaining:
+            json.tokenRemaining != null ? Number(json.tokenRemaining) : undefined,
         })
         break
       case 'error':

@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import * as chatApi from '@/api/chat'
 import type { Conversation, Message } from '@/types'
+import { useAuthStore } from '@/stores/auth'
 
 function nowIso() {
   return new Date().toISOString()
@@ -125,6 +126,7 @@ export const useChatStore = defineStore('chat', () => {
       conv.updatedAt = nowIso()
     }
 
+    const auth = useAuthStore()
     await chatApi.streamChat(
       conversationId,
       text,
@@ -145,6 +147,19 @@ export const useChatStore = defineStore('chat', () => {
             ...conversations.value.filter((c) => c.id === conversationId),
             ...conversations.value.filter((c) => c.id !== conversationId),
           ]
+          if (
+            finalMsg?.tokenRemaining != null ||
+            finalMsg?.tokenQuota != null ||
+            finalMsg?.tokenUsed != null
+          ) {
+            auth.patchQuota({
+              tokenRemaining: finalMsg.tokenRemaining,
+              tokenQuota: finalMsg.tokenQuota,
+              tokenUsed: finalMsg.tokenUsed,
+            })
+          } else {
+            void auth.refreshProfile()
+          }
         },
         onError(err) {
           assistantMsg.streaming = false
@@ -153,6 +168,9 @@ export const useChatStore = defineStore('chat', () => {
           }
           streaming.value = false
           error.value = err.message
+          if (err.message.includes('额度')) {
+            void auth.refreshProfile()
+          }
         },
       },
       abortController.signal,

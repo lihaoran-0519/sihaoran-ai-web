@@ -1,7 +1,25 @@
+export type UserRole = 'USER' | 'SUPER_ADMIN'
+
 export interface User {
   id: number
   username: string
   email?: string | null
+  role?: UserRole | string
+  tokenQuota?: number
+  tokenUsed?: number
+  tokenRemaining?: number
+}
+
+export interface AdminUser {
+  id: number
+  username: string
+  email?: string | null
+  role: string
+  status: number
+  tokenQuota: number
+  tokenUsed: number
+  tokenRemaining: number
+  createdAt: string
 }
 
 export interface AuthTokens {

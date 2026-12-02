@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useChatStore } from '@/stores/chat'
 import ConversationList from '@/components/chat/ConversationList.vue'
@@ -14,7 +14,7 @@ const sidebarOpen = ref(false)
 const inputRef = ref<InstanceType<typeof ChatInput> | null>(null)
 
 onMounted(async () => {
-  await chat.loadConversations()
+  await Promise.all([chat.loadConversations(), auth.refreshProfile()])
   inputRef.value?.focus()
 })
 
@@ -69,9 +69,18 @@ function onLogout() {
       />
 
       <div class="side-foot">
-        <div class="user">
-          <span class="dot" />
-          <span class="name">{{ auth.user?.username || '用户' }}</span>
+        <div class="user-block">
+          <div class="user">
+            <span class="dot" />
+            <span class="name">{{ auth.user?.username || '用户' }}</span>
+          </div>
+          <div class="quota" title="剩余 Token / 总额度">
+            剩余 {{ auth.tokenRemaining.toLocaleString() }}
+            <span v-if="auth.user?.tokenQuota != null">
+              / {{ Number(auth.user.tokenQuota).toLocaleString() }}
+            </span>
+          </div>
+          <RouterLink v-if="auth.isSuperAdmin" class="admin-link" to="/admin">账号管理</RouterLink>
         </div>
         <button type="button" class="ghost" @click="onLogout">退出</button>
       </div>
@@ -184,9 +193,17 @@ function onLogout() {
   margin-top: auto;
   padding: 12px 14px 16px;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
+  gap: 10px;
   border-top: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.user-block {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .user {
@@ -194,6 +211,24 @@ function onLogout() {
   align-items: center;
   gap: 8px;
   min-width: 0;
+}
+
+.quota {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  padding-left: 16px;
+}
+
+.admin-link {
+  padding-left: 16px;
+  font-size: 0.78rem;
+  color: #5eead4;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.admin-link:hover {
+  text-decoration: underline;
 }
 
 .dot {
