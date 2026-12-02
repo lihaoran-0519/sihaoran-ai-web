@@ -33,6 +33,14 @@ export interface LoginResult extends AuthTokens {
   user: User
 }
 
+export interface LlmModel {
+  id: string
+  name: string
+  provider: string
+  providerLabel: string
+  isDefault?: boolean
+}
+
 export interface Conversation {
   id: number
   title: string

@@ -1,4 +1,4 @@
-import type { ApiEnvelope, Conversation, Message } from '@/types'
+import type { ApiEnvelope, Conversation, LlmModel, Message } from '@/types'
 import { getAccessToken, getRefreshToken, setTokens, clearTokens } from '@/utils/storage'
 import { getApiBase, request } from './http'
 
@@ -54,6 +54,10 @@ export async function listMessages(conversationId: number) {
   return list.map((m) => toMessage(m, conversationId))
 }
 
+export function listModels() {
+  return request<LlmModel[]>('/models')
+}
+
 export interface ChatDonePayload extends Partial<Message> {
   tokenUsedDelta?: number
   tokenQuota?: number
@@ -104,6 +108,7 @@ export async function streamChat(
   content: string,
   handlers: ChatStreamHandlers,
   signal?: AbortSignal,
+  model?: string,
 ): Promise<void> {
   const token = await ensureAccessToken()
   if (!token) {
@@ -121,7 +126,7 @@ export async function streamChat(
         Authorization: `Bearer ${token}`,
         Accept: 'text/event-stream',
       },
-      body: JSON.stringify({ conversationId, content }),
+      body: JSON.stringify({ conversationId, content, model }),
       signal,
     })
   } catch (err) {

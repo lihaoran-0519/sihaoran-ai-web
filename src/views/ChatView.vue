@@ -14,7 +14,7 @@ const sidebarOpen = ref(false)
 const inputRef = ref<InstanceType<typeof ChatInput> | null>(null)
 
 onMounted(async () => {
-  await Promise.all([chat.loadConversations(), auth.refreshProfile()])
+  await Promise.all([chat.loadConversations(), chat.loadModels(), auth.refreshProfile()])
   inputRef.value?.focus()
 })
 
@@ -106,6 +106,10 @@ function onLogout() {
         ref="inputRef"
         :disabled="chat.loadingMessages"
         :streaming="chat.streaming"
+        :models="chat.models"
+        :model-id="chat.selectedModel"
+        :models-loading="chat.loadingModels"
+        @update:model-id="chat.setSelectedModel"
         @send="onSend"
         @stop="chat.stopStreaming()"
       />

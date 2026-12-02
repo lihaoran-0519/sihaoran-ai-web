@@ -1,11 +1,21 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import * as chatApi from '@/api/chat'
-import type { Conversation, Message } from '@/types'
+import type { Conversation, LlmModel, Message } from '@/types'
 import { useAuthStore } from '@/stores/auth'
+
+const MODEL_KEY = 'sihaoran_ai_model'
 
 function nowIso() {
   return new Date().toISOString()
+}
+
+function readStoredModel(): string {
+  try {
+    return localStorage.getItem(MODEL_KEY) || ''
+  } catch {
+    return ''
+  }
 }
 
 export const useChatStore = defineStore('chat', () => {
@@ -16,11 +26,48 @@ export const useChatStore = defineStore('chat', () => {
   const loadingMessages = ref(false)
   const streaming = ref(false)
   const error = ref('')
+  const models = ref<LlmModel[]>([])
+  const selectedModel = ref(readStoredModel())
+  const loadingModels = ref(false)
   let abortController: AbortController | null = null
 
   const activeConversation = computed(() =>
     conversations.value.find((c) => c.id === activeId.value) || null,
   )
+
+  const selectedModelMeta = computed(
+    () => models.value.find((m) => m.id === selectedModel.value) || null,
+  )
+
+  function setSelectedModel(modelId: string) {
+    selectedModel.value = modelId
+    try {
+      localStorage.setItem(MODEL_KEY, modelId)
+    } catch {
+      /* ignore */
+    }
+  }
+
+  async function loadModels() {
+    loadingModels.value = true
+    try {
+      const list = await chatApi.listModels()
+      models.value = list
+      if (!list.length) {
+        selectedModel.value = ''
+        return
+      }
+      const exists = list.some((m) => m.id === selectedModel.value)
+      if (!exists) {
+        const preferred = list.find((m) => m.isDefault) || list[0]
+        setSelectedModel(preferred.id)
+      }
+    } catch (e) {
+      error.value = (e as Error).message
+    } finally {
+      loadingModels.value = false
+    }
+  }
 
   async function loadConversations() {
     loadingList.value = true
@@ -174,6 +221,7 @@ export const useChatStore = defineStore('chat', () => {
         },
       },
       abortController.signal,
+      selectedModel.value || undefined,
     )
 
     // 流被中断但服务端可能已落库：回读一次消息，避免页面空白
@@ -212,7 +260,13 @@ export const useChatStore = defineStore('chat', () => {
     loadingMessages,
     streaming,
     error,
+    models,
+    selectedModel,
+    loadingModels,
     activeConversation,
+    selectedModelMeta,
+    setSelectedModel,
+    loadModels,
     loadConversations,
     selectConversation,
     createConversation,

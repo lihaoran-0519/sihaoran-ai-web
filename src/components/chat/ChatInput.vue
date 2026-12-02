@@ -1,18 +1,28 @@
 <script setup lang="ts">
-import { nextTick, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
+import type { LlmModel } from '@/types'
 
 const props = defineProps<{
   disabled?: boolean
   streaming?: boolean
+  models?: LlmModel[]
+  modelId?: string
+  modelsLoading?: boolean
 }>()
 
 const emit = defineEmits<{
   send: [content: string]
   stop: []
+  'update:modelId': [value: string]
 }>()
 
 const text = ref('')
 const textarea = ref<HTMLTextAreaElement | null>(null)
+
+const modelValue = computed({
+  get: () => props.modelId || '',
+  set: (value: string) => emit('update:modelId', value),
+})
 
 function resize() {
   const el = textarea.value
@@ -50,6 +60,22 @@ defineExpose({ focus })
 
 <template>
   <div class="composer">
+    <div class="toolbar">
+      <label class="model-picker">
+        <span>模型</span>
+        <select
+          v-model="modelValue"
+          :disabled="streaming || modelsLoading || !(models && models.length)"
+        >
+          <option v-if="!models?.length" value="">
+            {{ modelsLoading ? '加载模型中…' : '暂无可用模型' }}
+          </option>
+          <option v-for="m in models" :key="m.id" :value="m.id">
+            {{ m.name }} · {{ m.providerLabel }}
+          </option>
+        </select>
+      </label>
+    </div>
     <div class="box">
       <textarea
         ref="textarea"
@@ -77,6 +103,37 @@ defineExpose({ focus })
 <style scoped>
 .composer {
   padding: 8px 20px 20px;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-start;
+  margin: 0 2px 8px;
+}
+
+.model-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+.model-picker select {
+  min-width: 220px;
+  max-width: min(70vw, 360px);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 10px;
+  padding: 7px 10px;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.model-picker select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .box {
