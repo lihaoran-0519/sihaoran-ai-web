@@ -174,6 +174,7 @@ export const useChatStore = defineStore('chat', () => {
     }
 
     const auth = useAuthStore()
+    let finished = false
     await chatApi.streamChat(
       conversationId,
       text,
@@ -185,6 +186,7 @@ export const useChatStore = defineStore('chat', () => {
           assistantMsg.content += token
         },
         onDone(finalMsg) {
+          finished = true
           assistantMsg.streaming = false
           if (finalMsg?.id) assistantMsg.id = finalMsg.id
           if (finalMsg?.content) assistantMsg.content = finalMsg.content
@@ -209,6 +211,7 @@ export const useChatStore = defineStore('chat', () => {
           }
         },
         onError(err) {
+          finished = true
           assistantMsg.streaming = false
           if (!assistantMsg.content) {
             assistantMsg.content = `抱歉，请求失败：${err.message}`
@@ -224,17 +227,22 @@ export const useChatStore = defineStore('chat', () => {
       selectedModel.value || undefined,
     )
 
-    // 流被中断但服务端可能已落库：回读一次消息，避免页面空白
-    if (!assistantMsg.content && conversationId) {
+    // 无论流是否正常结束，都与服务端对齐一次，避免卡在「正在生成」
+    if (conversationId) {
       try {
         const latest = await chatApi.listMessages(conversationId)
-        messages.value = latest
+        if (latest.length) {
+          messages.value = latest
+        } else if (!finished && !assistantMsg.content) {
+          assistantMsg.content = '回复已生成，请刷新后查看'
+        }
       } catch {
         /* ignore */
       }
     }
     assistantMsg.streaming = false
     streaming.value = false
+    void auth.refreshProfile()
   }
 
   function stopStreaming() {
