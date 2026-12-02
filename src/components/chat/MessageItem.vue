@@ -26,11 +26,12 @@ const html = computed(() => {
     <div class="bubble">
       <div v-if="isUser" class="plain">{{ message.content }}</div>
       <div
-        v-else
+        v-else-if="message.content"
         class="markdown"
         v-html="html"
       />
-      <span v-if="message.streaming" class="cursor" aria-hidden="true" />
+      <div v-else-if="message.streaming" class="thinking">正在生成…</div>
+      <span v-if="message.streaming && message.content" class="cursor" aria-hidden="true" />
     </div>
   </div>
 </template>
@@ -142,6 +143,11 @@ const html = computed(() => {
 
 .markdown :deep(a) {
   color: #0f766e;
+}
+
+.thinking {
+  color: #64748b;
+  font-size: 0.9rem;
 }
 
 .cursor {
