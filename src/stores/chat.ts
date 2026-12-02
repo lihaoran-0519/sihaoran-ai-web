@@ -157,6 +157,18 @@ export const useChatStore = defineStore('chat', () => {
       },
       abortController.signal,
     )
+
+    // 流被中断但服务端可能已落库：回读一次消息，避免页面空白
+    if (!assistantMsg.content && conversationId) {
+      try {
+        const latest = await chatApi.listMessages(conversationId)
+        messages.value = latest
+      } catch {
+        /* ignore */
+      }
+    }
+    assistantMsg.streaming = false
+    streaming.value = false
   }
 
   function stopStreaming() {
