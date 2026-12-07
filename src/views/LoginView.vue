@@ -69,6 +69,9 @@ async function onSubmit() {
         ·
         <a href="https://sihaoran.cn/" target="_blank" rel="noreferrer">返回门户</a>
       </p>
+      <p class="icp">
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer">粤ICP备2026199170号</a>
+      </p>
     </div>
   </div>
 </template>
@@ -211,6 +214,22 @@ button[type='submit']:disabled {
 }
 
 .foot a:hover {
+  text-decoration: underline;
+}
+
+.icp {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 0.75rem;
+}
+
+.icp a {
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.icp a:hover {
   text-decoration: underline;
 }
 </style>

@@ -96,7 +96,10 @@ defineExpose({ focus })
         {{ streaming ? '停止' : '发送' }}
       </button>
     </div>
-    <p class="tip">内容由大模型生成，请注意甄别。API Key 仅保存在服务端。</p>
+    <p class="tip">
+      内容由大模型生成，请注意甄别。API Key 仅保存在服务端。
+      <a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer">粤ICP备2026199170号</a>
+    </p>
   </div>
 </template>
 
@@ -202,5 +205,10 @@ textarea::placeholder {
   font-size: 0.75rem;
   color: var(--muted);
   text-align: center;
+}
+
+.tip a {
+  color: inherit;
+  margin-left: 6px;
 }
 </style>

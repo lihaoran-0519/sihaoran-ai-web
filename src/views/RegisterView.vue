@@ -88,6 +88,9 @@ async function onSubmit() {
         已有账号？
         <RouterLink to="/login">去登录</RouterLink>
       </p>
+      <p class="icp">
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer">粤ICP备2026199170号</a>
+      </p>
     </div>
   </div>
 </template>
@@ -227,6 +230,22 @@ button[type='submit']:disabled {
   color: #0f766e;
   text-decoration: none;
   font-weight: 600;
+}
+
+.icp {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 0.75rem;
+}
+
+.icp a {
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.icp a:hover {
+  text-decoration: underline;
 }
 
 .foot a:hover {
